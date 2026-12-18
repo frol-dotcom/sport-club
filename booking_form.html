@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спортивный клуб «Атлет» — запись на тренировку</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; }
+        .container { max-width: 480px; margin: 40px auto; background: #fff;
+                     padding: 30px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; font-size: 24px; margin-top: 0; }
+        label { display: block; margin-top: 14px; color: #34495e; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px;
+                        border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { margin-top: 20px; width: 100%; padding: 12px; background: #e67e22;
+                 color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #d35400; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Запись на тренировку</h1>
+        <p>Спортивный клуб «Атлет». Заполните форму — место в группе закрепляется за вами.</p>
+        <form id="bookingForm" onsubmit="return submitBooking(event)">
+            <label for="fio">ФИО клиента:</label>
+            <input type="text" id="fio" name="fio" required placeholder="Иванов Иван Иванович">
+
+            <label for="phone">Телефон:</label>
+            <input type="tel" id="phone" name="phone" required placeholder="+7 (___) ___-__-__">
+
+            <label for="training">Тренировка:</label>
+            <select id="training" name="training" required>
+                <option value="">— выберите занятие —</option>
+                <option value="powerlifting">Пауэрлифтинг (пн, ср, пт — 18:00)</option>
+                <option value="boxing">Бокс (вт, чт — 19:00)</option>
+                <option value="yoga">Йога (пн, ср — 08:00)</option>
+                <option value="swimming">Плавание (вт, чт, сб — 10:00)</option>
+                <option value="crossfit">Кроссфит (сб — 12:00)</option>
+            </select>
+
+            <label for="date">Дата занятия:</label>
+            <input type="date" id="date" name="date" required>
+
+            <button type="submit">Записаться</button>
+        </form>
+        <p id="result" style="margin-top:16px; font-weight:bold;"></p>
+    </div>
+
+    <script>
+        // Отправка заявки на сервер (booking_logic.py)
+        async function submitBooking(event) {
+            event.preventDefault();
+            const form = event.target;
+            const data = {
+                fio: form.fio.value,
+                phone: form.phone.value,
+                training: form.training.value,
+                date: form.date.value
+            };
+            const response = await fetch('/api/booking', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            const out = document.getElementById('result');
+            if (result.status === 'ok') {
+                out.style.color = 'green';
+                out.textContent = 'Вы записаны! ' + result.message;
+            } else {
+                out.style.color = 'red';
+                out.textContent = 'Ошибка: ' + result.message;
+            }
+            form.reset();
+            return false;
+        }
+    </script>
+</body>
+</html>
